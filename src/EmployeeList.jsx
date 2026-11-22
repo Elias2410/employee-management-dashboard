@@ -12,14 +12,86 @@ function EmployeeList() {
         ]
     )
 
+    let [name, setName] = useState("")
+    let [department, setDepartment] = useState("")
+    let [salary, setSalary] = useState("")
+
     let handleDelete = (empId) => (
         setEmployees((prev)=> prev.filter(
             (emp)=> emp.id !== empId
         ))
     )
 
+    let handleSubmit = (event)=> {
+
+        event.preventDefault()
+
+        setEmployees(
+
+            (prev)=> (
+                prev.concat(
+                    {
+                        id: Math.max(0, ...employees.map(emp => emp.id)) + 1,
+                        name,
+                        department,
+                        salary: Number(salary)
+                    }
+                )
+            )
+
+        )
+
+        setName("")
+        setDepartment("")
+        setSalary("")
+
+        console.log(employees)
+
+    }
+
     return(
         <>
+
+            <form onSubmit={handleSubmit}>
+
+                <label htmlFor="employee-name">Employee name</label>
+                <input 
+                    id="employee-name" 
+                    name="employee-name" 
+                    type="text"
+                    required 
+                    placeholder="Enter employee name"
+                    value={name}
+                    onChange={(e)=> setName(e.target.value)} 
+                />
+
+                <label htmlFor="employee-department">Department</label>
+                <input 
+                    id="employee-department" 
+                    name="employee-department" 
+                    type="text"
+                    required 
+                    placeholder="Enter department"
+                    value={department}
+                    onChange={(e)=> setDepartment(e.target.value)} 
+                />
+
+                <label htmlFor="employee-salary">Salary</label>
+                <input 
+                    id="employee-salary" 
+                    name="employee-salary" 
+                    type="number"
+                    min={1}
+                    required 
+                    placeholder="Enter salary"
+                    value={salary}
+                    onChange={(e)=> setSalary(e.target.value)} 
+                />
+
+                <button type="submit">+ Add Employee</button>
+
+            </form>
+
             <table>
                 <thead>
                     <tr>
