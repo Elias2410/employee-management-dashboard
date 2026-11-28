@@ -15,8 +15,10 @@ function EmployeeList() {
     let [name, setName] = useState("")
     let [department, setDepartment] = useState("")
     let [salary, setSalary] = useState("")
+    let [empids, setEmpids] = useState([])
+    let [searchTerm, setSearchTerm] = useState("")
 
-    let handleDelete = (empId) => (
+    let handleDelete = (empId)=> (
         setEmployees((prev)=> prev.filter(
             (emp)=> emp.id !== empId
         ))
@@ -31,7 +33,7 @@ function EmployeeList() {
             (prev)=> (
                 prev.concat(
                     {
-                        id: Math.max(0, ...employees.map(emp => emp.id)) + 1,
+                        id: Math.max(0, ...prev.map(emp => emp.id)) + 1,
                         name,
                         department,
                         salary: Number(salary)
@@ -45,9 +47,17 @@ function EmployeeList() {
         setDepartment("")
         setSalary("")
 
-        console.log(employees)
-
     }
+
+    let handleGetIds = ()=> {
+        setEmpids(
+            (prev) => prev === employees.map(emp => emp.id) ? prev : employees.map(emp => emp.id)
+        )
+    }
+
+    let filteredEmployees = employees.filter((emp)=> 
+        emp.name.toLowerCase().includes(searchTerm.toLowerCase())
+    )
 
     return(
         <>
@@ -92,6 +102,13 @@ function EmployeeList() {
 
             </form>
 
+            <input
+                type="text"
+                placeholder="Search employees..."
+                value={searchTerm}
+                onChange={(e)=> setSearchTerm(e.target.value)}
+            />
+
             <table>
                 <thead>
                     <tr>
@@ -104,7 +121,7 @@ function EmployeeList() {
                 </thead>
                 <tbody>
                     {
-                        employees.map(
+                        filteredEmployees.map(
                             emp => (
                                 <tr key={emp.id}>
                                     <td>{emp.id}</td>
@@ -120,6 +137,16 @@ function EmployeeList() {
                     }
                 </tbody>
             </table>
+            
+            <>
+                <h1>Employee IDs are: [{empids}]</h1>
+                <button
+                    onClick={
+                        ()=> handleGetIds()
+                    }
+                >Get IDs</button>
+            </>
+            
         </>
     )
 
