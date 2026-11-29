@@ -17,6 +17,7 @@ function EmployeeList() {
     let [salary, setSalary] = useState("")
     let [empids, setEmpids] = useState([])
     let [searchTerm, setSearchTerm] = useState("")
+    let [editingEmployeeId, setEditingEmployeeId] = useState(null)
 
     let handleDelete = (empId)=> (
         setEmployees((prev)=> prev.filter(
@@ -28,20 +29,36 @@ function EmployeeList() {
 
         event.preventDefault()
 
-        setEmployees(
-
-            (prev)=> (
-                prev.concat(
-                    {
-                        id: Math.max(0, ...prev.map(emp => emp.id)) + 1,
-                        name,
-                        department,
-                        salary: Number(salary)
-                    }
+        if (editingEmployeeId === null){
+            setEmployees(
+                (prev)=> (
+                    prev.concat(
+                        {
+                            id: Math.max(0, ...prev.map(emp => emp.id)) + 1,
+                            name,
+                            department,
+                            salary: Number(salary)
+                        }
+                    )
                 )
             )
-
-        )
+        } else {
+            setEmployees(
+                (prev)=> (
+                    prev.map(emp => emp.id === editingEmployeeId ?
+                        {
+                            ...emp,
+                            name,
+                            department,
+                            salary
+                        }
+                        :
+                        emp
+                    )
+                )
+            )
+            setEditingEmployeeId(null)
+        }
 
         setName("")
         setDepartment("")
@@ -58,6 +75,20 @@ function EmployeeList() {
     let filteredEmployees = employees.filter((emp)=> 
         emp.name.toLowerCase().includes(searchTerm.toLowerCase())
     )
+
+    let handleEdit = (empID)=> {
+
+        let selectedEmployee = employees.find(emp => emp.id === empID)
+
+        setName(selectedEmployee.name)
+
+        setDepartment(selectedEmployee.department)
+
+        setSalary(selectedEmployee.salary)
+
+        setEditingEmployeeId(empID)
+
+    }
 
     return(
         <>
@@ -98,7 +129,9 @@ function EmployeeList() {
                     onChange={(e)=> setSalary(e.target.value)} 
                 />
 
-                <button type="submit">+ Add Employee</button>
+                <button type="submit">{
+                    editingEmployeeId === null ? "Add Employee" : "Edit Employee"
+                }</button>
 
             </form>
 
@@ -130,6 +163,7 @@ function EmployeeList() {
                                     <td>{emp.salary}</td>
                                     <td>
                                         <button onClick={()=> handleDelete(emp.id)}>Delete</button>
+                                        <button onClick={()=> handleEdit(emp.id)}>Edit</button>
                                     </td>
                                 </tr>
                             )
