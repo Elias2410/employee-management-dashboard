@@ -18,6 +18,7 @@ function EmployeeList() {
     let [empids, setEmpids] = useState([])
     let [searchTerm, setSearchTerm] = useState("")
     let [editingEmployeeId, setEditingEmployeeId] = useState(null)
+    let [selectedDepartment, setSelectedDepartment] = useState("All")
 
     let handleDelete = (empId)=> (
         setEmployees((prev)=> prev.filter(
@@ -72,8 +73,14 @@ function EmployeeList() {
         )
     }
 
-    let filteredEmployees = employees.filter((emp)=> 
+    let filteredEmployees = employees.filter((emp)=>
         emp.name.toLowerCase().includes(searchTerm.toLowerCase())
+        &&
+        (
+           selectedDepartment === "All"
+           ||
+           emp.department === selectedDepartment
+        )
     )
 
     let handleEdit = (empID)=> {
@@ -107,7 +114,7 @@ function EmployeeList() {
                 />
 
                 <label htmlFor="employee-department">Department</label>
-                <input 
+                {/* <input 
                     id="employee-department" 
                     name="employee-department" 
                     type="text"
@@ -115,7 +122,20 @@ function EmployeeList() {
                     placeholder="Enter department"
                     value={department}
                     onChange={(e)=> setDepartment(e.target.value)} 
-                />
+                /> */}
+
+                <select 
+                    id="employee-department" 
+                    name="employee-department" 
+                    required 
+                    value={department}
+                    onChange={(e)=> setDepartment(e.target.value)}
+                >
+                    <option value="" disabled>Select department</option>
+                    <option value="IT">IT</option>
+                    <option value="HR">HR</option>
+                    <option value="Finance">Finance</option>
+                </select>
 
                 <label htmlFor="employee-salary">Salary</label>
                 <input 
@@ -134,6 +154,16 @@ function EmployeeList() {
                 }</button>
 
             </form>
+
+            <select 
+                value={selectedDepartment}
+                onChange={(e)=> setSelectedDepartment(e.target.value)}
+            >
+                <option value="All">All Departments</option>
+                <option value="IT">IT</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+            </select>
 
             <input
                 type="text"
