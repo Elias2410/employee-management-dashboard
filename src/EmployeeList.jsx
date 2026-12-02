@@ -19,6 +19,7 @@ function EmployeeList() {
     let [searchTerm, setSearchTerm] = useState("")
     let [editingEmployeeId, setEditingEmployeeId] = useState(null)
     let [selectedDepartment, setSelectedDepartment] = useState("All")
+    let [salarySort, setSalarySort] = useState("default")
 
     let handleDelete = (empId)=> (
         setEmployees((prev)=> prev.filter(
@@ -83,6 +84,18 @@ function EmployeeList() {
         )
     )
 
+    let sortedEmployees = [...filteredEmployees].sort((a, b)=> {
+        if (salarySort === "lowToHigh"){
+            return a.salary - b.salary
+        }
+
+        if (salarySort === "HighToLow"){
+            return b.salary - a.salary
+        }
+
+        return 0
+    })
+
     let handleEdit = (empID)=> {
 
         let selectedEmployee = employees.find(emp => emp.id === empID)
@@ -100,56 +113,53 @@ function EmployeeList() {
     return(
         <>
 
-            <form onSubmit={handleSubmit}>
+            <form className="search-form" onSubmit={handleSubmit}>
 
-                <label htmlFor="employee-name">Employee name</label>
-                <input 
-                    id="employee-name" 
-                    name="employee-name" 
-                    type="text"
-                    required 
-                    placeholder="Enter employee name"
-                    value={name}
-                    onChange={(e)=> setName(e.target.value)} 
-                />
+                <div className="search-form-section">
+                    <label htmlFor="employee-name">Employee name</label>
+                    <input 
+                        id="employee-name" 
+                        name="employee-name" 
+                        type="text"
+                        required 
+                        placeholder="Enter employee name"
+                        value={name}
+                        onChange={(e)=> setName(e.target.value)} 
+                    />
+                </div>
+                
+                <div className="search-form-section">
+                    <label htmlFor="employee-department">Department</label>
 
-                <label htmlFor="employee-department">Department</label>
-                {/* <input 
-                    id="employee-department" 
-                    name="employee-department" 
-                    type="text"
-                    required 
-                    placeholder="Enter department"
-                    value={department}
-                    onChange={(e)=> setDepartment(e.target.value)} 
-                /> */}
-
-                <select 
-                    id="employee-department" 
-                    name="employee-department" 
-                    required 
-                    value={department}
-                    onChange={(e)=> setDepartment(e.target.value)}
-                >
-                    <option value="" disabled>Select department</option>
-                    <option value="IT">IT</option>
-                    <option value="HR">HR</option>
-                    <option value="Finance">Finance</option>
-                </select>
-
-                <label htmlFor="employee-salary">Salary</label>
-                <input 
-                    id="employee-salary" 
-                    name="employee-salary" 
-                    type="number"
-                    min={1}
-                    required 
-                    placeholder="Enter salary"
-                    value={salary}
-                    onChange={(e)=> setSalary(e.target.value)} 
-                />
-
-                <button type="submit">{
+                    <select 
+                        id="employee-department" 
+                        name="employee-department" 
+                        required 
+                        value={department}
+                        onChange={(e)=> setDepartment(e.target.value)}
+                    >
+                        <option value="" disabled>Select department</option>
+                        <option value="IT">IT</option>
+                        <option value="HR">HR</option>
+                        <option value="Finance">Finance</option>
+                    </select>
+                </div>
+                
+                <div className="search-form-section">
+                    <label htmlFor="employee-salary">Salary</label>
+                    <input 
+                        id="employee-salary" 
+                        name="employee-salary" 
+                        type="number"
+                        min={1}
+                        required 
+                        placeholder="Enter salary"
+                        value={salary}
+                        onChange={(e)=> setSalary(e.target.value)} 
+                    />
+                </div>
+                
+                <button className="search-form-submit-button" type="submit">{
                     editingEmployeeId === null ? "Add Employee" : "Edit Employee"
                 }</button>
 
@@ -172,6 +182,18 @@ function EmployeeList() {
                 onChange={(e)=> setSearchTerm(e.target.value)}
             />
 
+            <label htmlFor="sort-by-salary">Sort by Salary</label>
+            <select 
+                name="sort-by-salary" 
+                id="sort-by-salary"
+                value={salarySort}
+                onChange={(e)=> setSalarySort(e.target.value)}
+            >
+                <option value="default">Default</option>
+                <option value="lowToHigh">Lowest to highest</option>
+                <option value="HighToLow">Highest to lowest</option>
+            </select>
+
             <table>
                 <thead>
                     <tr>
@@ -184,7 +206,7 @@ function EmployeeList() {
                 </thead>
                 <tbody>
                     {
-                        filteredEmployees.map(
+                        sortedEmployees.map(
                             emp => (
                                 <tr key={emp.id}>
                                     <td>{emp.id}</td>

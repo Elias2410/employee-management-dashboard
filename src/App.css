@@ -21,3 +21,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+.search-form{
+  display: flex;
+  flex-direction: column;
+  width: 20%;
+}
+
+.search-form-section{
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.search-form-submit-button{
+  margin-bottom: 10px;
+}
